@@ -71,10 +71,10 @@ const Career = () => {
                 <h4>IT Support Specialist</h4>
                 <h5>Punjab Socio-Economic Registry</h5>
               </div>
-              <h3>2025 - Present</h3>
+              <h3>2025 (6 Mos)</h3>
             </div>
             <p>
-              Providing technical operation management and IT support services to ensure seamless application and workflow activities.
+              Managed technical operations and IT support services to ensure seamless application and workflow activities.
             </p>
           </div>
 
@@ -84,10 +84,23 @@ const Career = () => {
                 <h4>Full Stack Developer</h4>
                 <h5>DevDigit</h5>
               </div>
-              <h3>NOW</h3>
+              <h3>Present</h3>
             </div>
             <p>
               Building immersive Full-Stack applications using Next.js. Architecting highly scalable systems for remote clients with a strong UX focus.
+            </p>
+          </div>
+
+          <div className="career-info-box">
+            <div className="career-info-in">
+              <div className="career-role">
+                <h4>Full Stack Developer</h4>
+                <h5>Toptal Agency</h5>
+              </div>
+              <h3>Present</h3>
+            </div>
+            <p>
+              Delivering high-impact full-stack web and software solutions for global clients through Toptal Agency, focusing on scalable architectures, modern UI/UX, and end-to-end product delivery.
             </p>
           </div>
         </div>
