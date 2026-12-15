@@ -10,6 +10,15 @@ const Loading = ({ percent }: { percent: number }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [clicked, setClicked] = useState(false);
 
+  // Failsafe: never stay stuck on loading screen longer than 5 seconds
+  useEffect(() => {
+    const failsafe = setTimeout(() => {
+      setLoaded(true);
+      setIsLoaded(true);
+    }, 5000);
+    return () => clearTimeout(failsafe);
+  }, []);
+
   useEffect(() => {
     if (percent < 100) return;
 
@@ -31,17 +40,33 @@ const Loading = ({ percent }: { percent: number }) => {
     if (!isLoaded) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    import("./utils/initialFX").then((module) => {
+    let cancelled = false;
+
+    const finishLoading = (runFX?: () => void) => {
+      if (cancelled) return;
       setClicked(true);
       timer = setTimeout(() => {
-        if (module.initialFX) {
-          module.initialFX();
+        try {
+          runFX?.();
+        } catch (err) {
+          console.warn("initialFX error:", err);
+          document.body.style.overflowY = "auto";
+          document.getElementsByTagName("main")[0]?.classList.add("main-active");
+        } finally {
+          setIsLoading(false);
         }
-        setIsLoading(false);
       }, 350);
-    });
+    };
+
+    import("./utils/initialFX")
+      .then((module) => finishLoading(module.initialFX))
+      .catch((err) => {
+        console.warn("Failed to load initialFX:", err);
+        finishLoading();
+      });
 
     return () => {
+      cancelled = true;
       if (timer) clearTimeout(timer);
     };
   }, [isLoaded, setIsLoading]);

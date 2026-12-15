@@ -27,7 +27,14 @@ const setCharacter = (
           blobUrl,
           async (gltf) => {
             character = gltf.scene;
-            await renderer.compileAsync(character, camera, scene);
+            try {
+              await Promise.race([
+                renderer.compileAsync(character, camera, scene),
+                new Promise((res) => setTimeout(res, 2000)),
+              ]);
+            } catch (compileErr) {
+              console.warn("Shader compileAsync fallback:", compileErr);
+            }
             character.traverse((child: any) => {
               if (child.isMesh) {
                 const mesh = child as THREE.Mesh;

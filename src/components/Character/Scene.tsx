@@ -64,26 +64,31 @@ const Scene = () => {
       }
     };
 
-    loadCharacter().then((gltf) => {
-      if (gltf && !isDisposed) {
-        const animations = setAnimations(gltf);
-        if (hoverDivRef.current) {
-          animations.hover(gltf, hoverDivRef.current);
+    loadCharacter()
+      .then((gltf) => {
+        if (gltf && !isDisposed) {
+          const animations = setAnimations(gltf);
+          if (hoverDivRef.current) {
+            animations.hover(gltf, hoverDivRef.current);
+          }
+          mixer = animations.mixer;
+          loadedCharacter = gltf.scene;
+          scene.add(loadedCharacter);
+          headBone = loadedCharacter.getObjectByName("spine006") || null;
+          screenLight = loadedCharacter.getObjectByName("screenlight") || null;
+          progress.loaded().then(() => {
+            introTimer = setTimeout(() => {
+              light.turnOnLights();
+              animations.startIntro();
+            }, 900);
+          });
+          window.addEventListener("resize", onResize);
         }
-        mixer = animations.mixer;
-        loadedCharacter = gltf.scene;
-        scene.add(loadedCharacter);
-        headBone = loadedCharacter.getObjectByName("spine006") || null;
-        screenLight = loadedCharacter.getObjectByName("screenlight") || null;
-        progress.loaded().then(() => {
-          introTimer = setTimeout(() => {
-            light.turnOnLights();
-            animations.startIntro();
-          }, 900);
-        });
-        window.addEventListener("resize", onResize);
-      }
-    });
+      })
+      .catch((err) => {
+        console.error("Character failed to load, continuing without 3D model:", err);
+        progress.loaded();
+      });
 
     let mouse = { x: 0, y: 0 };
     let interpolation = { x: 0.1, y: 0.2 };
