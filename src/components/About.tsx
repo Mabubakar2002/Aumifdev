@@ -6,10 +6,15 @@ const About = () => {
       <div className="about-me">
         <h3 className="title">About Me</h3>
         <p className="para">
-          A driven and innovative Full Stack Developer with expertise in C++/C#, .NET,
-          MySQL, Angular, React, Python, and Next.js. Specialist in UI/UX design and
-          WordPress. Experienced in building scalable web and mobile applications with
-          a strong foundation in software engineering principles.
+          An innovative and results-driven Full-Stack Software Developer with 7
+          years of experience in designing, developing, and delivering modern
+          digital solutions. Skilled in C++, C#, Python, JavaScript, MySQL,
+          React, Angular, Next.js, PHP, WordPress, and Shopify. Experienced in
+          building responsive websites, custom web applications, eCommerce
+          platforms, and intuitive UI/UX designs. Also proficient in Adobe
+          Photoshop and graphic design. Passionate about solving complex
+          problems, adopting emerging technologies, and transforming ideas into
+          scalable, user-friendly, and high-quality digital products.
         </p>
       </div>
     </div>
