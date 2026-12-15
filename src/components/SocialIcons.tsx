@@ -11,49 +11,74 @@ import HoverLinks from "./HoverLinks";
 
 const SocialIcons = () => {
   useEffect(() => {
-    const social = document.getElementById("social") as HTMLElement;
+    const social = document.getElementById("social") as HTMLElement | null;
+    if (!social) return;
+
+    const cleanups: Array<() => void> = [];
 
     social.querySelectorAll("span").forEach((item) => {
       const elem = item as HTMLElement;
-      const link = elem.querySelector("a") as HTMLElement;
+      const link = elem.querySelector("a") as HTMLElement | null;
+      if (!link) return;
 
-      const rect = elem.getBoundingClientRect();
-      let mouseX = rect.width / 2;
-      let mouseY = rect.height / 2;
-      let currentX = 0;
-      let currentY = 0;
+      let rafId = 0;
+      let isHovering = false;
+      let mouseX = 25;
+      let mouseY = 25;
+      let currentX = 25;
+      let currentY = 25;
 
       const updatePosition = () => {
-        currentX += (mouseX - currentX) * 0.1;
-        currentY += (mouseY - currentY) * 0.1;
+        currentX += (mouseX - currentX) * 0.15;
+        currentY += (mouseY - currentY) * 0.15;
 
         link.style.setProperty("--siLeft", `${currentX}px`);
         link.style.setProperty("--siTop", `${currentY}px`);
 
-        requestAnimationFrame(updatePosition);
-      };
-
-      const onMouseMove = (e: MouseEvent) => {
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
-        if (x < 40 && x > 10 && y < 40 && y > 5) {
-          mouseX = x;
-          mouseY = y;
+        if (
+          isHovering ||
+          Math.abs(mouseX - currentX) > 0.2 ||
+          Math.abs(mouseY - currentY) > 0.2
+        ) {
+          rafId = requestAnimationFrame(updatePosition);
         } else {
-          mouseX = rect.width / 2;
-          mouseY = rect.height / 2;
+          rafId = 0;
         }
       };
 
-      document.addEventListener("mousemove", onMouseMove);
-
-      updatePosition();
-
-      return () => {
-        elem.removeEventListener("mousemove", onMouseMove);
+      const onMouseMove = (e: MouseEvent) => {
+        const rect = elem.getBoundingClientRect();
+        mouseX = Math.max(10, Math.min(40, e.clientX - rect.left));
+        mouseY = Math.max(5, Math.min(40, e.clientY - rect.top));
+        isHovering = true;
+        if (!rafId) {
+          rafId = requestAnimationFrame(updatePosition);
+        }
       };
+
+      const onMouseLeave = () => {
+        const rect = elem.getBoundingClientRect();
+        mouseX = rect.width / 2;
+        mouseY = rect.height / 2;
+        isHovering = false;
+        if (!rafId) {
+          rafId = requestAnimationFrame(updatePosition);
+        }
+      };
+
+      elem.addEventListener("mousemove", onMouseMove, { passive: true });
+      elem.addEventListener("mouseleave", onMouseLeave, { passive: true });
+
+      cleanups.push(() => {
+        if (rafId) cancelAnimationFrame(rafId);
+        elem.removeEventListener("mousemove", onMouseMove);
+        elem.removeEventListener("mouseleave", onMouseLeave);
+      });
     });
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
   }, []);
 
   return (
